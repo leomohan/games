@@ -10,9 +10,12 @@
     />
     <title>Tamarind Seed Hunt</title>
     <link rel="stylesheet" href="./game.css" />
+    <link rel="manifest" href="./manifest.json" />
   </head>
   <body>
     <main id="game" class="game-shell" aria-live="polite"></main>
+    <!-- Audio engine loads first so AudioContext is ready -->
+    <script type="module" src="./audio.js"></script>
     <script type="module" src="./game.js"></script>
   </body>
 </html>

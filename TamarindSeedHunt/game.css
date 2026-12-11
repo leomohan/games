@@ -275,6 +275,8 @@ body {
   justify-content: center;
   padding: 32px 0 24px;
   position: relative;
+  opacity: 1;
+  transition: opacity 250ms ease;
 }
 
 .game-shell--shake { animation: screen-shake 0.45s cubic-bezier(.2,.6,.8,.4) both; }
@@ -453,8 +455,9 @@ h1 em { color: var(--amber); font-weight: 500; }
   display: grid; place-items: center; width: 40px; height: 40px;
   border: 1px solid rgba(229, 174, 97, 0.19);
   border-radius: 50%; background: rgba(229, 174, 97, 0.08);
-  font-size: 1.42rem;
+  overflow: hidden; font-size: 0;
 }
+.scoreboard__avatar .character-svg { width: 34px; height: 34px; }
 .scoreboard__details { display: grid; gap: 2px; }
 .scoreboard__details b {
   color: #93a295; font-size: 0.57rem; letter-spacing: 0.13em;
@@ -648,6 +651,32 @@ h1 em { color: var(--amber); font-weight: 500; }
   background: radial-gradient(ellipse at 50% 60%, rgba(212, 203, 169, 0.2), transparent 44%);
   pointer-events: none;
 }
+.wall__plaster {
+  position: absolute; z-index: 1; inset: 0;
+  background: repeating-linear-gradient(3deg, transparent 0 41px, rgba(71, 66, 52, 0.18) 42px 45px),
+    radial-gradient(ellipse at 21% 22%, rgba(245, 232, 199, 0.78), transparent 22%),
+    radial-gradient(ellipse at 75% 48%, rgba(83, 75, 58, 0.34), transparent 22%),
+    radial-gradient(ellipse at 34% 83%, rgba(239, 224, 191, 0.48), transparent 21%),
+    radial-gradient(ellipse at 78% 58%, rgba(197, 184, 153, 0.88), transparent 38%),
+    linear-gradient(110deg, #c0b392, #a3987a 46%, #706950);
+  clip-path: polygon(0 0, 100% 0, 100% 17%, 96% 22%, 100% 29%, 96% 37%, 100% 46%, 94% 52%, 100% 60%, 96% 69%, 100% 75%, 93% 83%, 98% 90%, 93% 100%, 0 100%, 4% 91%, 0 84%, 5% 75%, 0 66%, 4% 57%, 0 47%, 6% 37%, 0 28%, 5% 19%);
+  filter: drop-shadow(1px 2px 2px rgba(34, 29, 23, 0.42));
+  pointer-events: none;
+}
+.wall__brickwork {
+  position: absolute; z-index: 2; display: block;
+  background-color: #a34f35;
+  background-image: repeating-linear-gradient(0deg, transparent 0 20px, rgba(54, 39, 29, 0.9) 21px 24px),
+    repeating-linear-gradient(90deg, transparent 0 39px, rgba(54, 39, 29, 0.84) 40px 43px),
+    linear-gradient(120deg, #c0714f, #84412e 58%, #ad583b);
+  box-shadow: 2px 3px 4px rgba(23, 24, 19, 0.34), inset 0 1px rgba(242, 174, 122, 0.4), inset 0 -3px 7px rgba(42, 29, 21, 0.48);
+  filter: drop-shadow(0 2px 2px rgba(36, 31, 25, 0.36));
+  pointer-events: none;
+}
+.wall__brickwork--one { top: 5%; left: 8%; width: 35%; height: 24%;
+  clip-path: polygon(5% 4%, 17% 1%, 26% 8%, 34% 0, 48% 6%, 61% 2%, 68% 9%, 83% 2%, 98% 12%, 94% 23%, 100% 34%, 93% 43%, 98% 54%, 88% 62%, 95% 73%, 82% 79%, 87% 91%, 72% 100%, 59% 92%, 47% 100%, 34% 91%, 21% 98%, 12% 89%, 0 94%, 6% 78%, 0 69%, 7% 59%, 1% 48%, 9% 37%, 2% 26%, 11% 17%); }
+.wall__brickwork--two { right: 7%; bottom: 14%; width: 31%; height: 20%;
+  clip-path: polygon(4% 7%, 19% 0, 28% 7%, 40% 1%, 57% 8%, 72% 0, 99% 11%, 94% 22%, 100% 35%, 91% 46%, 98% 59%, 88% 68%, 94% 82%, 80% 100%, 63% 91%, 52% 98%, 37% 89%, 22% 100%, 12% 90%, 0 96%, 6% 77%, 0 66%, 8% 52%, 2% 41%, 10% 27%); }
 .wall__stain {
   position: absolute; width: 50%; height: 26%;
   border-radius: 48% 58% 40% 62%; opacity: 0.27;

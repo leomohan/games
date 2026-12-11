@@ -106,12 +106,11 @@ function findAvatar(id) {
 
 /* Build an inline SVG character with skin/hair/shirt from the avatar palette */
 function characterSVG(avatar, options = {}) {
-  const { holdingSeed = false, name = "Explorer", walk = false } = options;
+  const { holdingSeed = false, name = "Explorer", walk = false, showName = false } = options;
   const s = avatar.skin, h = avatar.hair, sh = avatar.shirt;
 
-  return `
-    <svg class="character-svg" viewBox="0 0 64 100" aria-label="${name}" role="img"
-         ${walk ? 'class="character-svg character-svg--walk"' : ""}>
+  const svg = `
+    <svg class="character-svg${walk ? " character-svg--walk" : ""}" viewBox="0 0 64 100" preserveAspectRatio="xMidYMid meet" aria-label="${name}" role="img">
       <defs>
         <radialGradient id="skinGrad" cx="30%" cy="30%" r="70%">
           <stop offset="0%" style="stop-color:${s};stop-opacity:1" />
@@ -119,7 +118,7 @@ function characterSVG(avatar, options = {}) {
         </radialGradient>
       </defs>
       <!-- shadow -->
-      <ellipse cx="32" cy="92" rx="20" ry="7" fill="rgba(0,0,0,0.35)" />
+      <ellipse cx="32" cy="92" rx="20" ry="7" fill="rgba(0,0,0,0.35)" filter="blur(3px)" />
       <!-- torso -->
       <rect x="24" y="36" width="16" height="30" rx="4" fill="${sh}" />
       <rect x="26" y="38" width="12" height="6" rx="2" fill="${shadeColor(sh, -15)}" />
@@ -147,6 +146,11 @@ function characterSVG(avatar, options = {}) {
         : ""}
     </svg>
   `;
+
+  if (showName) {
+    return `<div class="character" style="position: relative; width: 62px; height: 120px; transform-origin: center bottom;">${svg}<span class="character__name">${name}</span></div>`;
+  }
+  return svg;
 }
 
 function shadeColor(color, percent) {
@@ -269,7 +273,7 @@ function introScreen() {
           </svg>
         </div>
         <div class="facade-yard" aria-hidden="true"></div>
-        ${characterSVG(AVATARS[0], { name: "A curious explorer", walk: true })}
+        <div class="character character--outside" style="bottom: 12%; left: 44%; transform: scale(0.8);">${characterSVG(AVATARS[0], { name: "A curious explorer", walk: true })}</div>
         <span class="facade-caption">The house is waiting</span>
         <span class="facade-action">ENTER THE HOUSE <b aria-hidden="true">↗</b></span>
       </button>
@@ -287,7 +291,7 @@ function enteringScreen() {
           <div class="entry-side entry-side--left"></div>
           <div class="entry-side entry-side--right"></div>
           <div class="entry-floor"></div>
-          ${characterSVG(AVATARS[0], { name: "Walking inside", walk: true })}
+          ${characterSVG(AVATARS[0], { name: "Walking inside", walk: true, showName: true })}
         </div>
       </div>
       <div class="entry-copy">
@@ -439,7 +443,7 @@ function huntPanel() {
           <div class="baseboard"></div>
           <div class="floor"><span class="floor-scrape"></span><span class="floor-scrape floor-scrape--two"></span></div>
           <div class="explorer" data-explorer style="left:${state.walkX}%">
-            ${characterSVG(avatarFor(isHiding ? state.hider : searcher), { name: playerName(isHiding ? state.hider : searcher), walk: true, holdingSeed: isHiding && state.holdingSeed })}
+            ${characterSVG(avatarFor(isHiding ? state.hider : searcher), { name: playerName(isHiding ? state.hider : searcher), walk: true, holdingSeed: isHiding && state.holdingSeed, showName: true })}
           </div>
           <div class="dust-mote dust-mote--one"></div>
           <div class="dust-mote dust-mote--two"></div>
@@ -551,8 +555,22 @@ function render() {
     default: content = introScreen();
   }
 
-  game.innerHTML = `${header()}${showScore ? statusBar() : ""}<div class="content-area">${content}</div>
-    <footer class="footer-note"><span>✦</span> A little game from the village summers <span>✦</span></footer>`;
+  // Fade out before innerHTML swap to prevent glitching/flashing
+  const contentArea = game.querySelector(".content-area");
+  if (contentArea) {
+    contentArea.style.opacity = "0";
+    requestAnimationFrame(() => {
+      game.innerHTML = `${header()}${showScore ? statusBar() : ""}<div class="content-area" style="opacity:0">${content}</div>
+        <footer class="footer-note"><span>✦</span> A little game from the village summers <span>✦</span></footer>`;
+      requestAnimationFrame(() => {
+        const newArea = game.querySelector(".content-area");
+        if (newArea) newArea.style.opacity = "1";
+      });
+    });
+  } else {
+    game.innerHTML = `${header()}${showScore ? statusBar() : ""}<div class="content-area">${content}</div>
+      <footer class="footer-note"><span>✦</span> A little game from the village summers <span>✦</span></footer>`;
+  }
 
   // After rendering hunt scene, start input listeners
   if (state.phase === "hide" || state.phase === "find") {
